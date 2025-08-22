@@ -146,12 +146,12 @@ chainlit-ollama-interactive-agent/
 
 ## 📝 License & Copyright
 
-© 2024 **And3m** - Interactive Comprehensive Chat Agent
+© 2024 **Vijay Andem** - Interactive Comprehensive Chat Agent
 
 ### 👨‍💻 **Developer**
 - **GitHub**: [https://github.com/And3m](https://github.com/And3m)
-- **X (Twitter)**: [@And3m_dev](https://twitter.com/And3m_dev)
-- **LinkedIn**: [linkedin.com/in/and3m](https://linkedin.com/in/and3m)
+- **X (Twitter)**: [https://x.com/vjandem](https://x.com/vjandem)
+- **LinkedIn**: [https://www.linkedin.com/in/vijay-andem-b2092223/](https://www.linkedin.com/in/vijay-andem-b2092223/)
 
 MIT License - Feel free to use and modify!
 

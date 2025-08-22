@@ -172,10 +172,10 @@
     <a href="https://github.com/And3m" target="_blank" class="social-icon">
       <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg" alt="GitHub" style="width: 28px; height: 28px; filter: invert(1);">
     </a>
-    <a href="https://twitter.com/And3m_dev" target="_blank" class="social-icon">
+    <a href="https://x.com/vjandem" target="_blank" class="social-icon">
       <img src="https://upload.wikimedia.org/wikipedia/commons/c/ce/X_logo_2023.svg" alt="X" style="width: 24px; height: 24px; filter: invert(1);">
     </a>
-    <a href="https://linkedin.com/in/and3m" target="_blank" class="social-icon">
+    <a href="https://www.linkedin.com/in/vijay-andem-b2092223/" target="_blank" class="social-icon">
       <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/linkedin/linkedin-original.svg" alt="LinkedIn" style="width: 28px; height: 28px;">
     </a>
   </div>
@@ -279,23 +279,23 @@
 ## 👨‍💻 About the Developer
 
 <div class="developer-section">
-  <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 2em;">🚀 Created by **And3m**</h3>
+  <h3 style="color: #2c3e50; margin: 0 0 10px 0; font-size: 2em;">🚀 Created by **Vijay Andem**</h3>
   <p style="color: #34495e; margin: 0 0 25px 0; font-size: 1.2em;">Passionate developer crafting innovative AI solutions</p>
   
   <div class="social-buttons">
     <a href="https://github.com/And3m" target="_blank" class="social-btn github-btn">
       🐙 GitHub Profile
     </a>
-    <a href="https://twitter.com/And3m_dev" target="_blank" class="social-btn twitter-btn">
+    <a href="https://x.com/vjandem" target="_blank" class="social-btn twitter-btn">
       🐦 Follow on X
     </a>
-    <a href="https://linkedin.com/in/and3m" target="_blank" class="social-btn linkedin-btn">
+    <a href="https://www.linkedin.com/in/vijay-andem-b2092223/" target="_blank" class="social-btn linkedin-btn">
       💼 LinkedIn Connect
     </a>
   </div>
   
   <div style="margin-top: 25px; padding-top: 20px; border-top: 2px solid #bdc3c7;">
-    <p style="color: #7f8c8d; margin: 0; font-size: 0.9em;">© 2024 And3m - Interactive Comprehensive Chat Agent</p>
+    <p style="color: #7f8c8d; margin: 0; font-size: 0.9em;">© 2024 Vijay Andem - Interactive Comprehensive Chat Agent</p>
     <p style="color: #95a5a6; margin: 5px 0 0 0; font-size: 0.8em;">Built with ❤️ using Chainlit • Ollama • Python</p>
   </div>
 </div>

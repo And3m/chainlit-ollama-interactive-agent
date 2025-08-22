@@ -235,7 +235,7 @@ async def start():
 
 **Ready for conversation!** Ask me anything.
 
-*Developed by [And3m](https://github.com/And3m) | Enhanced Interactive Chat Agent*"""
+*Developed by [Vijay Andem](https://github.com/And3m) | Enhanced Interactive Chat Agent*"""
         
         await cl.Message(content=welcome_content).send()
         
