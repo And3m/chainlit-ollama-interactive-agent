@@ -1,0 +1,186 @@
+/* Professional AI Chat Assistant Styling */
+
+/* Header Styling */
+.header-container {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  padding: 40px 20px !important;
+  border-radius: 20px !important;
+  color: white !important;
+  text-align: center !important;
+  margin: 20px 0 !important;
+  position: relative !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2) !important;
+}
+
+.social-icons {
+  position: absolute !important;
+  top: 20px !important;
+  right: 25px !important;
+  display: flex !important;
+  gap: 15px !important;
+  align-items: center !important;
+}
+
+.social-icon {
+  background: rgba(255,255,255,0.2) !important;
+  padding: 10px !important;
+  border-radius: 50% !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+}
+
+.social-icon:hover {
+  background: rgba(255,255,255,0.4) !important;
+  transform: scale(1.1) !important;
+}
+
+.status-badges {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 15px !important;
+  margin-top: 25px !important;
+  flex-wrap: wrap !important;
+}
+
+.badge {
+  background: rgba(255,255,255,0.2) !important;
+  padding: 8px 16px !important;
+  border-radius: 25px !important;
+  font-size: 0.9em !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* Command Cards */
+.command-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
+  gap: 25px !important;
+  margin: 30px 0 !important;
+}
+
+.command-card {
+  background: linear-gradient(145deg, #f8f9fa, #e9ecef) !important;
+  border: none !important;
+  border-radius: 15px !important;
+  padding: 25px !important;
+  text-align: center !important;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+  transition: all 0.3s ease !important;
+}
+
+.command-card:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
+}
+
+/* Feature Grid */
+.feature-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+  gap: 20px !important;
+  margin: 30px 0 !important;
+}
+
+.feature-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  padding: 20px !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+}
+
+.feature-card:hover {
+  transform: translateX(5px) !important;
+}
+
+.feature-1 { background: linear-gradient(135deg, #e8f5e8, #c8e6c9) !important; }
+.feature-2 { background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important; }
+.feature-3 { background: linear-gradient(135deg, #fff3e0, #ffcc02) !important; }
+.feature-4 { background: linear-gradient(135deg, #fce4ec, #f8bbd9) !important; }
+
+/* Developer Section */
+.developer-section {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%) !important;
+  padding: 30px !important;
+  border-radius: 20px !important;
+  text-align: center !important;
+  margin: 30px 0 !important;
+}
+
+.social-buttons {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 15px !important;
+  flex-wrap: wrap !important;
+  margin: 20px 0 !important;
+}
+
+.social-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 12px 20px !important;
+  text-decoration: none !important;
+  border-radius: 30px !important;
+  font-weight: bold !important;
+  transition: all 0.3s ease !important;
+  color: white !important;
+}
+
+.social-btn:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2) !important;
+}
+
+.github-btn { background: linear-gradient(45deg, #333, #555) !important; }
+.twitter-btn { background: linear-gradient(45deg, #1DA1F2, #0d8bd9) !important; }
+.linkedin-btn { background: linear-gradient(45deg, #0077B5, #005885) !important; }
+
+/* README Button */
+.readme-button {
+  position: fixed !important;
+  bottom: 25px !important;
+  right: 25px !important;
+  z-index: 1000 !important;
+}
+
+.readme-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 15px 20px !important;
+  background: linear-gradient(45deg, #FF6B6B, #4ECDC4) !important;
+  color: white !important;
+  text-decoration: none !important;
+  border-radius: 30px !important;
+  font-weight: bold !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
+  transition: all 0.3s ease !important;
+}
+
+.readme-btn:hover {
+  transform: scale(1.05) !important;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.4) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .social-icons {
+    position: static !important;
+    justify-content: center !important;
+    margin-bottom: 20px !important;
+  }
+  
+  .header-container h1 {
+    font-size: 2em !important;
+  }
+  
+  .command-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .feature-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

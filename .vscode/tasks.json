@@ -1,0 +1,37 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Mini ChatGPT Server",
+			"type": "shell",
+			"command": "D:/Projects/DeepseekR1-Agent/.venv/Scripts/python.exe main.py",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Mini ChatGPT (Chainlit)",
+			"type": "shell",
+			"command": "D:/Projects/DeepseekR1-Agent/.venv/Scripts/python.exe -m chainlit run app.py -w",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Mini ChatGPT (Chainlit)",
+			"type": "shell",
+			"command": "D:/Projects/DeepseekR1-Agent/.venv/Scripts/python.exe -m chainlit run app.py -w",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Mini ChatGPT (Chainlit)",
+			"type": "shell",
+			"command": "D:/Projects/DeepseekR1-Agent/.venv/Scripts/python.exe -m chainlit run app.py -w",
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

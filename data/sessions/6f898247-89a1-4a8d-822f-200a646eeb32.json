@@ -1,0 +1,28 @@
+{
+  "id": "6f898247-89a1-4a8d-822f-200a646eeb32",
+  "user_id": "c627dd7e9f894ba5",
+  "title": "New Chat",
+  "created_at": "2025-08-22T12:46:20.442669",
+  "last_activity": "2025-08-22T12:46:20.446692",
+  "messages": [
+    {
+      "id": "cb08f923-cd73-4ce0-9425-92999f9dba2d",
+      "session_id": "6f898247-89a1-4a8d-822f-200a646eeb32",
+      "role": "system",
+      "content": "Chat session started",
+      "timestamp": "2025-08-22T12:46:20.446692",
+      "metadata": {
+        "welcome_sent": true,
+        "timestamp": 1755846980.4466927
+      }
+    }
+  ],
+  "context_tokens": [],
+  "metadata": {
+    "client_info": {
+      "client_ip": "unknown",
+      "user_agent": "",
+      "session_id": "40c84fca-c8c4-4118-a6ec-aa4b84d95949"
+    }
+  }
+}
