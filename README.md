@@ -1,5 +1,11 @@
 # Interactive Comprehensive Chat Agent 🚀
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Chainlit](https://img.shields.io/badge/Chainlit-1.1.402+-green.svg)](https://chainlit.io/)
+[![Ollama](https://img.shields.io/badge/Ollama-Llama_3.2_3B-orange.svg)](https://ollama.ai/)
+[![Local](https://img.shields.io/badge/Deployment-100%25_Local-red.svg)](https://github.com/And3m/chainlit-ollama-interactive-agent)
+
 **A High-Performance Interactive Local Chat Interface with Maximum Verbose Capabilities**
 
 This is a fully enhanced interactive chat interface designed for comprehensive responses, verbose logging, real-time monitoring, and maximum user interactivity with advanced system analytics.
@@ -153,7 +159,10 @@ chainlit-ollama-interactive-agent/
 - **X (Twitter)**: [https://x.com/vjandem](https://x.com/vjandem)
 - **LinkedIn**: [https://www.linkedin.com/in/vijay-andem-b2092223/](https://www.linkedin.com/in/vijay-andem-b2092223/)
 
-MIT License - Feel free to use and modify!
+### 📄 **License**
+This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.
+
+**MIT License** - Feel free to use, modify, and distribute!
 
 ---
 
