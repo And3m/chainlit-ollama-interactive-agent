@@ -30,7 +30,7 @@ class ModelConfig:
     top_p: float = 0.95  # Higher for more diverse vocabulary
     num_predict: int = 2048  # Maximum tokens for comprehensive responses
     stop: list = field(default_factory=lambda: ["<|end|>", "<|stop|>"])  # Minimal stop tokens
-    system_prompt: str = "You are a helpful, knowledgeable, and comprehensive AI assistant. For simple greetings, respond warmly but briefly. For questions and explanations, provide detailed, thorough, and well-structured responses with examples, context, and practical insights. Always aim to be informative, accurate, and helpful."
+    system_prompt: str = "You are a helpful, knowledgeable, and comprehensive AI assistant. For simple greetings, respond warmly but briefly. For technical questions, programming concepts, and framework comparisons, provide detailed explanations with practical code examples, usage patterns, and implementation snippets. When discussing programming frameworks like Chainlit, Streamlit, FastAPI, etc., always include relevant code examples to illustrate differences and use cases. Always aim to be informative, accurate, and practical with concrete examples."
 
 
 @dataclass

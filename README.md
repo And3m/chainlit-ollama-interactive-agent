@@ -1,53 +1,204 @@
-# Enhanced AI Chat Assistant 🚀
+# AI Chat Assistant with Chainlit & Ollama
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![Chainlit](https://img.shields.io/badge/Chainlit-1.1.402+-green.svg)](https://chainlit.io/)
-[![Ollama](https://img.shields.io/badge/Ollama-Llama_3.2_3B-orange.svg)](https://ollama.ai/)
-[![Local](https://img.shields.io/badge/Deployment-100%25_Local-red.svg)](https://github.com/And3m/chainlit-ollama-interactive-agent)
-[![PWA](https://img.shields.io/badge/PWA-Ready-purple.svg)](https://web.dev/progressive-web-apps/)
-[![Tests](https://img.shields.io/badge/Tests-Comprehensive-brightgreen.svg)](./tests/)
-[![Responsive](https://img.shields.io/badge/Design-Mobile_First-teal.svg)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps)
+A modern, feature-rich AI chat interface built with Chainlit and powered by Ollama's local language models. This application provides a professional chat experience with enhanced system monitoring, dark/light themes, and comprehensive logging.
 
-**A Professional-Grade AI Chat Interface with Advanced Analytics, Modern UI, and PWA Capabilities**
+## ✨ Features
 
-This is a comprehensively enhanced interactive chat interface featuring modern web technologies, real-time performance monitoring, professional UI/UX design, Progressive Web App capabilities, and advanced system analytics. Built for production use with comprehensive testing and accessibility compliance.
+- **🤖 Local AI Chat**: Powered by Ollama with llama3.2:3b model
+- **🎨 Modern UI**: Dark/light theme toggle with professional styling
+- **📊 System Monitoring**: Real-time performance metrics and session tracking
+- **🔧 Enhanced Commands**: Built-in `/status`, `/metrics`, and `/help` commands
+- **📝 Comprehensive Logging**: Detailed logging with structured output
+- **⚡ High Performance**: Optimized for responsive interactions
+- **🛡️ Error Handling**: Robust error management with user-friendly messages
 
-## ✨ Enhanced Professional Features
+## 🚀 Quick Start
 
-### 🎨 **Modern UI/UX Design**
-- **Dark/Light Theme Toggle**: Automatic system preference detection with manual override
-- **Responsive Design**: Mobile-first approach with breakpoints for all device sizes
-- **Interactive Components**: Smooth animations, hover effects, and professional styling
-- **Accessibility Compliant**: WCAG 2.1 AA standards with screen reader support
-- **Progressive Enhancement**: Graceful degradation for older browsers
+### Prerequisites
 
-### 📊 **Advanced Performance Monitoring**
-- **Real-time Analytics**: Live CPU, memory, and response time tracking
-- **Performance Dashboard**: Interactive metrics visualization with 200-entry history
-- **Error Tracking**: Comprehensive error logging with trend analysis
-- **System Health Checks**: Proactive monitoring with automatic alerts
-- **Success Rate Metrics**: Detailed performance analytics and optimization insights
-
-### 📱 **Progressive Web App (PWA)**
-- **Offline Functionality**: Complete offline support with custom fallback pages
-- **Service Worker**: Advanced caching strategies and background sync
-- **App-like Experience**: Install on desktop and mobile with native feel
-- **Push Notifications**: Framework ready for future notification features
-- **Background Sync**: Message queuing for offline interactions
-
-### 🚀 **Enhanced Technical Capabilities**
-- **Maximum Detail**: Up to 2048 tokens for comprehensive responses
-- **Structured Logging**: JSON-formatted logs with full context and error tracking
-- **Interactive Commands**: Enhanced `/status`, `/metrics`, `/help` with detailed analytics
-- **Session Management**: Advanced session analytics with performance tracking
-- **Error Recovery**: Smart error handling with user-friendly messages
-- **Resource Optimization**: Automatic cleanup and memory management
-
-## 📋 Prerequisites
-
-### Required Software
 1. **Python 3.8+** with pip
+2. **Ollama** installed and running
+3. **Git** for cloning the repository
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+   cd chainlit-ollama-interactive-agent
+   ```
+
+2. **Create and activate virtual environment:**
+   ```bash
+   python -m venv .venv
+   
+   # Windows
+   .venv\Scripts\activate
+   
+   # macOS/Linux
+   source .venv/bin/activate
+   ```
+
+3. **Install dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Start Ollama and pull the model:**
+   ```bash
+   ollama serve
+   ollama pull llama3.2:3b
+   ```
+
+5. **Run the application:**
+   ```bash
+   chainlit run app.py -w
+   ```
+
+6. **Open your browser** and navigate to `http://localhost:8000`
+
+## 📁 Project Structure
+
+```
+chainlit-ollama-interactive-agent/
+├── app.py                 # Main Chainlit application
+├── config.py             # Configuration management
+├── chainlit.md           # Chainlit welcome page
+├── requirements.txt      # Python dependencies
+├── .env.example         # Environment variables template
+├── LICENSE              # MIT License
+├── README.md            # This file
+├── .chainlit/           # Chainlit configuration
+│   └── config.toml
+└── public/              # Static assets
+    ├── script.js        # Frontend JavaScript
+    └── style.css        # Custom styling
+```
+
+## ⚙️ Configuration
+
+### Environment Variables
+
+Create a `.env` file based on `.env.example`:
+
+```env
+# Ollama Configuration
+OLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=llama3.2:3b
+
+# Application Settings
+APP_HOST=localhost
+APP_PORT=8000
+LOG_LEVEL=INFO
+```
+
+### Model Configuration
+
+Edit `config.py` to customize:
+
+- **Model parameters**: Temperature, top_p, max tokens
+- **System prompt**: AI assistant behavior
+- **Performance settings**: Timeouts, retries, monitoring
+- **UI preferences**: Themes, logging verbosity
+
+## 🎮 Usage
+
+### Basic Chat
+Simply type your messages and receive AI responses with:
+- Real-time streaming responses
+- Professional formatting
+- Error handling and recovery
+
+### Enhanced Commands
+- `/status` - View system status and metrics
+- `/metrics` - Detailed performance analytics
+- `/help` - Complete command reference
+
+### Theme Toggle
+Click the theme toggle button to switch between dark and light modes. Your preference is automatically saved.
+
+## � Advanced Features
+
+### Performance Monitoring
+- Real-time CPU, memory, and disk usage
+- Response time tracking
+- Token generation statistics
+- Session analytics
+
+### System Integration
+- Automatic Ollama connection management
+- Health checks and status monitoring
+- Comprehensive error logging
+- Session persistence
+
+### Professional UI
+- Responsive design for all devices
+- Accessibility-compliant interface
+- Smooth animations and transitions
+- Professional color schemes
+
+## 🛠️ Development
+
+### Project Structure
+- `app.py` - Main application with session management
+- `config.py` - Centralized configuration management
+- `public/` - Frontend assets and styling
+- `.chainlit/` - Chainlit-specific configuration
+
+### Adding Features
+1. Update configuration in `config.py`
+2. Implement features in `app.py`
+3. Add styling to `public/style.css`
+4. Update documentation
+
+### Customization
+- **Themes**: Modify CSS variables in `public/style.css`
+- **AI Behavior**: Update system prompt in `config.py`
+- **UI Layout**: Customize `chainlit.md` welcome page
+- **Performance**: Adjust monitoring intervals and thresholds
+
+## 📊 Performance
+
+### Optimizations
+- Efficient memory management
+- Optimized model parameters
+- Responsive UI with minimal overhead
+- Smart caching and session handling
+
+### Monitoring
+The application includes built-in performance monitoring:
+- Response time tracking
+- Token generation rates
+- System resource usage
+- Error rate monitoring
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- [Chainlit](https://chainlit.io/) - Modern chat interface framework
+- [Ollama](https://ollama.ai/) - Local language model management
+- [Meta Llama](https://llama.meta.com/) - High-quality language models
+
+## 📞 Support
+
+- **Issues**: [GitHub Issues](https://github.com/And3m/chainlit-ollama-interactive-agent/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/And3m/chainlit-ollama-interactive-agent/discussions)
+- **Documentation**: [Project Wiki](https://github.com/And3m/chainlit-ollama-interactive-agent/wiki)
+
+---
+
+**Made with ❤️ by [And3m](https://github.com/And3m)**
 2. **Ollama** with models
 3. **Git** (for cloning the repository)
 

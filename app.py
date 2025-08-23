@@ -305,7 +305,7 @@ async def get_system_status() -> Dict:
                 "total_tokens_generated": total_tokens,
                 "total_requests": len(performance_history),
                 "error_count": len(error_history),
-                "uptime": time.time() - (active_sessions.get(next(iter(active_sessions), 'none'), {}).get('start_time', time.time()))
+                "uptime": max(0, time.time() - min((session.get('start_time', time.time()) for session in active_sessions.values()), default=time.time())) if active_sessions else 0.0
             }
             
             return status
@@ -445,7 +445,8 @@ async def start():
         # Create detailed session information
         session_info = {
             'session_id': session_id,
-            'start_time': datetime.now().isoformat(),
+            'start_time': time.time(),  # Store as timestamp for calculations
+            'start_time_iso': datetime.now().isoformat(),  # Store as ISO string for display
             'total_requests': 0,
             'total_tokens': 0,
             'last_request_time': None,
@@ -457,25 +458,26 @@ async def start():
         
         active_sessions[cl.context.session.id] = session_info
         
-        # Create simplified welcome message with system status
-        welcome_content = f"""🚀 **AI Chat Agent - Ready!**
+        # Send welcome message in the main chat
+        welcome_message = f"""Welcome to the **Enhanced AI Chat Assistant**! 🎉
 
-🔋 **System Status**
-- **Model**: `{system_status.get('model', 'Unknown')}`
-- **Max Tokens**: {system_status.get('max_tokens', 'Unknown')}
-- **Ollama**: {system_status.get('ollama_status', 'Unknown')}
-- **Session**: `{session_id}`
+I'm your intelligent AI companion powered by **Llama 3.2 3B** with enhanced features:
 
-💡 **Quick Commands**
-- Type `/status` for system info
-- Type `/metrics` for performance data
-- Type `/help` for feature guide
+✨ **Available Features:**
+- 🌙 **Dark/Light Theme Toggle** (top-right corner)  
+- 📊 **Real-time Performance Monitoring**
+- 💬 **Comprehensive AI Responses** (up to 2048 tokens)
+- 🛠️ **Interactive System Commands**
+- 📱 **Mobile-Responsive Design**
 
-**Ready for conversation!** Ask me anything.
+🚀 **Quick Start:**
+- Ask me any question for detailed explanations
+- Use commands like `/status`, `/metrics`, or `/help`
+- Toggle themes and explore interactive features
 
-*Developed by [Vijay Andem](https://github.com/And3m) | Enhanced Interactive Chat Agent*"""
+*Session {session_id} initialized successfully!*"""
         
-        await cl.Message(content=welcome_content).send()
+        await cl.Message(content=welcome_message).send()
         
         # Log successful initialization
         init_duration = time.time() - start_time
@@ -511,7 +513,8 @@ async def on_message(message: cl.Message):
             session_id = f"session_{len(active_sessions) + 1}_{int(time.time())}"
             active_sessions[chainlit_session_id] = {
                 'session_id': session_id,
-                'start_time': datetime.now().isoformat(),
+                'start_time': time.time(),
+                'start_time_iso': datetime.now().isoformat(),
                 'total_requests': 0,
                 'total_tokens': 0
             }
@@ -779,7 +782,13 @@ async def on_chat_end():
             session_id = session_info.get('session_id', 'Unknown')
             
             # Calculate session statistics
-            start_time = datetime.fromisoformat(session_info.get('start_time', datetime.now().isoformat()))
+            start_time_iso = session_info.get('start_time_iso', datetime.now().isoformat())
+            try:
+                start_time = datetime.fromisoformat(start_time_iso)
+            except (ValueError, TypeError):
+                # Fallback if start_time_iso is not available
+                start_time = datetime.now()
+            
             session_duration = (datetime.now() - start_time).total_seconds()
             
             # Log comprehensive session summary
