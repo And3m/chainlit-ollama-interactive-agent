@@ -11,51 +11,140 @@ A modern, feature-rich AI chat interface built with Chainlit and powered by Olla
 - **📝 Comprehensive Logging**: Detailed logging with structured output
 - **⚡ High Performance**: Optimized for responsive interactions
 - **🛡️ Error Handling**: Robust error management with user-friendly messages
+- **🌐 Cross-Platform**: Runs on Windows, macOS, and Linux
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-1. **Python 3.8+** with pip
-2. **Ollama** installed and running
-3. **Git** for cloning the repository
+| Requirement | Version | Installation Guide |
+|-------------|---------|-------------------|
+| Python | 3.8+ | [python.org](https://python.org) |
+| Ollama | Latest | [ollama.ai](https://ollama.ai) |
+| Git | 2.0+ | [git-scm.com](https://git-scm.com) |
 
-### Installation
+### System Requirements
+- **RAM**: Minimum 4GB (8GB recommended for optimal performance)
+- **Storage**: At least 5GB free space for models
+- **CPU**: Any modern processor (GPU optional but beneficial)
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
-   cd chainlit-ollama-interactive-agent
-   ```
+## 📥 Installation
 
-2. **Create and activate virtual environment:**
-   ```bash
-   python -m venv .venv
-   
-   # Windows
-   .venv\Scripts\activate
-   
-   # macOS/Linux
-   source .venv/bin/activate
-   ```
+### Option 1: Automated Installation (Recommended)
 
-3. **Install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+#### 🪟 Windows
 
-4. **Start Ollama and pull the model:**
-   ```bash
-   ollama serve
-   ollama pull llama3.2:3b
-   ```
+**Using PowerShell:**
+```powershell
+# Clone the repository
+git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+cd chainlit-ollama-interactive-agent
 
-5. **Run the application:**
-   ```bash
-   chainlit run src/app.py -w
-   ```
+# Run the Windows launcher
+.\scripts\start.bat
+# OR use PowerShell script
+.\scripts\start.ps1
+```
 
-6. **Open your browser** and navigate to `http://localhost:8000`
+**Using Command Prompt:**
+```cmd
+git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+cd chainlit-ollama-interactive-agent
+scripts\start.bat
+```
+
+#### 🍎 macOS
+
+```bash
+# Clone the repository
+git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+cd chainlit-ollama-interactive-agent
+
+# Make the script executable and run
+chmod +x scripts/start.sh
+./scripts/start.sh
+```
+
+#### 🐧 Linux
+
+```bash
+# Clone the repository
+git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+cd chainlit-ollama-interactive-agent
+
+# Make the script executable and run
+chmod +x scripts/start.sh
+./scripts/start.sh
+```
+
+### Option 2: Manual Installation
+
+#### Step 1: Clone the Repository
+```bash
+git clone https://github.com/And3m/chainlit-ollama-interactive-agent.git
+cd chainlit-ollama-interactive-agent
+```
+
+#### Step 2: Create Virtual Environment
+
+**Windows (PowerShell):**
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**Windows (Command Prompt):**
+```cmd
+python -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+**macOS/Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+#### Step 3: Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+#### Step 4: Install and Configure Ollama
+
+**Windows:**
+```powershell
+# Download Ollama from https://ollama.ai/download/windows
+# After installation, open a new terminal and run:
+ollama pull llama3.2:3b
+```
+
+**macOS:**
+```bash
+# Using Homebrew
+brew install ollama
+
+# Or download from https://ollama.ai/download/mac
+ollama pull llama3.2:3b
+```
+
+**Linux:**
+```bash
+# Install Ollama
+curl -fsSL https://ollama.ai/install.sh | sh
+
+# Pull the model
+ollama pull llama3.2:3b
+```
+
+#### Step 5: Run the Application
+```bash
+chainlit run src/app.py -w --port 8000
+```
+
+#### Step 6: Access the Application
+Open your browser and navigate to `http://localhost:8000`
 
 ## 📁 Project Structure
 
@@ -207,55 +296,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Issues**: [GitHub Issues](https://github.com/And3m/chainlit-ollama-interactive-agent/issues)
 - **Discussions**: [GitHub Discussions](https://github.com/And3m/chainlit-ollama-interactive-agent/discussions)
 - **Documentation**: [Project Wiki](https://github.com/And3m/chainlit-ollama-interactive-agent/wiki)
-
----
-
-**Made with ❤️ by [And3m](https://github.com/And3m)**
-2. **Ollama** with models
-3. **Git** (for cloning the repository)
-
-### System Requirements
-- **RAM**: Minimum 4GB (8GB recommended)
-- **Storage**: At least 5GB free space for models
-- **CPU**: Any modern processor
-
-## 🚀 Quick Start
-
-### Using the Launcher Scripts (Recommended)
-
-**Windows:**
-```bash
-scripts\start.bat
-```
-
-**Python (Cross-platform):**
-```bash
-python scripts\start.py
-```
-
-### Manual Setup
-
-1. **Install Requirements**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-2. **Setup Ollama**
-   ```bash
-   # Install Ollama (if not installed)
-   curl -fsSL https://ollama.ai/install.sh | sh
-   
-   # Pull the optimized model
-   ollama pull llama3.2:3b
-   ```
-
-3. **Start the Application**
-   ```bash
-   chainlit run src/app.py -w
-   ```
-
-4. **Open Your Browser**
-   The application will open automatically at `http://localhost:8000`
 
 ## 📊 Performance & Monitoring Dashboard
 
@@ -456,7 +496,18 @@ mypy src/app.py src/config.py     # Type validation
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 👨‍💻 Developer & Social Media
+## 🌟 What's New
+
+✅ **Cross-Platform Support** - Enhanced launchers for Windows, macOS, and Linux  
+✅ **Modern UI/UX** - Professional design with dark/light themes  
+✅ **PWA Capabilities** - Install as app, offline functionality  
+✅ **Advanced Monitoring** - Real-time performance analytics  
+✅ **Comprehensive Testing** - Full test suite with coverage  
+✅ **Accessibility** - WCAG 2.1 AA compliant  
+✅ **Error Handling** - Smart error recovery and user feedback  
+✅ **Performance** - Optimized for speed and responsiveness  
+
+## 👨‍💻 Author
 
 **Vijay Andem**
 - 🐱 **GitHub**: [https://github.com/And3m](https://github.com/And3m)
@@ -469,62 +520,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Ollama](https://ollama.ai/) - Local language model management
 - [Meta Llama](https://llama.meta.com/) - High-quality language models
 
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/And3m/chainlit-ollama-interactive-agent/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/And3m/chainlit-ollama-interactive-agent/discussions)
-- **Documentation**: [Project Wiki](https://github.com/And3m/chainlit-ollama-interactive-agent/wiki)
-
 ---
 
 **Made with ❤️ by [Vijay Andem](https://github.com/And3m)**
-
-### 📄 **License**
-This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.
-
-**MIT License** - Feel free to use, modify, and distribute!
-
-## 🎆 Getting Started (Enhanced)
-
-### **🚀 Quick Start**
-```bash
-# 1. Clone and setup
-git clone https://github.com/And3m/chainlit-ollama-interactive-agent
-cd chainlit-ollama-interactive-agent
-pip install -r requirements.txt
-
-# 2. Install Ollama model
-ollama pull llama3.2:3b
-
-# 3. Run with enhanced features
-chainlit run app.py -w
-```
-
-### **📱 PWA Installation**
-1. **Desktop**: Visit the app, click install icon in address bar
-2. **Mobile**: Add to Home Screen from browser menu
-3. **Offline**: Works completely offline after first visit
-
-### **✨ Feature Discovery**
-- **Theme Toggle**: Top-right moon/sun button
-- **Performance Panel**: Floating action button (bottom-right)
-- **Keyboard Shortcuts**: Ctrl+D (theme), Ctrl+E (enhancements)
-- **Mobile Gestures**: Swipe navigation on touch devices
-
----
-
-## 🌟 What's New in This Enhancement
-
-✅ **Modern UI/UX** - Professional design with dark/light themes  
-✅ **PWA Capabilities** - Install as app, offline functionality  
-✅ **Advanced Monitoring** - Real-time performance analytics  
-✅ **Comprehensive Testing** - Full test suite with coverage  
-✅ **Accessibility** - WCAG 2.1 AA compliant  
-✅ **Error Handling** - Smart error recovery and user feedback  
-✅ **Performance** - Optimized for speed and responsiveness  
-✅ **Documentation** - Complete setup and usage guides  
-
----
 
 **🎉 Your Enhanced AI Chat Assistant is Ready!**  
 *Experience professional-grade AI interaction with modern web capabilities!*
