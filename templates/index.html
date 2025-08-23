@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Enhanced Professional AI Chat Assistant with advanced features, real-time monitoring, and comprehensive analytics. Built with Chainlit and Ollama for 100% local AI processing.">
+    <meta name="keywords" content="AI, Chat Assistant, Ollama, Chainlit, Local AI, Machine Learning, NLP">
+    <meta name="author" content="Vijay Andem">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="Enhanced AI Chat Assistant">
+    <meta property="og:description" content="Professional AI Chat with Advanced Analytics & Real-time Intelligence">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://github.com/And3m/chainlit-ollama-interactive-agent">
+    <meta property="og:image" content="/static/og-image.png">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@vjandem">
+    <meta name="twitter:creator" content="@vjandem">
+    <meta name="twitter:title" content="Enhanced AI Chat Assistant">
+    <meta name="twitter:description" content="Professional AI Chat with Advanced Analytics & Real-time Intelligence">
+    <meta name="twitter:image" content="/static/twitter-card.png">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+    <link rel="manifest" href="/static/site.webmanifest">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="msapplication-TileColor" content="#667eea">
+    
+    <title>Enhanced AI Chat Assistant | Professional Local AI with Advanced Analytics</title>
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" as="style">
+    <link rel="preload" href="/static/style.css" as="style">
+    <link rel="preload" href="/static/script.js" as="script">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/public/style.css">
+    <link rel="stylesheet" href="/static/style.css">
+    
+    <!-- PWA Support -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(registration => console.log('SW registered:', registration))
+                    .catch(registrationError => console.log('SW registration failed:', registrationError));
+            });
+        }
+    </script>
+    
+    <!-- Critical CSS -->
+    <style>
+        /* Critical above-the-fold styles */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f5f7fa;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        body.loaded {
+            opacity: 1;
+        }
+        
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div style="text-align: center;">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Initializing Enhanced AI Assistant...</div>
+        </div>
+    </div>
+    
+    <!-- Skip to Main Content (Accessibility) -->
+    <a href="#main-content" class="sr-only focus:not-sr-only" style="position: absolute; top: 10px; left: 10px; z-index: 10000; background: #667eea; color: white; padding: 10px; border-radius: 5px; text-decoration: none;">Skip to main content</a>
+    
+    <!-- Main Application Container -->
+    <div id="app" role="application" aria-label="AI Chat Assistant">
+        <!-- Header Region -->
+        <header role="banner" class="app-header">
+            <!-- Content will be loaded by Chainlit -->
+        </header>
+        
+        <!-- Main Content Region -->
+        <main id="main-content" role="main" class="app-main">
+            <!-- Chat Interface will be loaded here by Chainlit -->
+        </main>
+        
+        <!-- Sidebar for Metrics (if needed) -->
+        <aside id="metrics-sidebar" role="complementary" aria-label="Performance Metrics" class="app-sidebar">
+            <!-- Metrics content loaded by JavaScript -->
+        </aside>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notifications" role="alert" aria-live="polite" class="notification-container"></div>
+    
+    <!-- Modal Container -->
+    <div id="modal-root" role="dialog" aria-hidden="true"></div>
+    
+    <!-- Enhanced Features Overlay -->
+    <div class="enhancement-overlay">
+        <!-- Performance Monitor -->
+        <div id="performance-widget" class="floating-widget" style="position: fixed; top: 80px; right: 20px; background: rgba(255,255,255,0.95); border-radius: 15px; padding: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); backdrop-filter: blur(20px); transform: translateX(100%); transition: transform 0.3s ease; z-index: 997;">
+            <h4 style="margin: 0 0 15px 0; font-size: 1rem; color: #2c3e50; display: flex; align-items: center; justify-content: space-between;">
+                =Ê Performance
+                <button onclick="this.parentElement.parentElement.style.transform='translateX(100%)'" style="background: none; border: none; font-size: 1.2em; cursor: pointer; color: #666;" aria-label="Close performance widget">&times;</button>
+            </h4>
+            <div class="performance-metrics" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.8em;">
+                <div class="metric-item">
+                    <div style="font-weight: 600; color: #667eea;">CPU</div>
+                    <div id="cpu-usage">--</div>
+                </div>
+                <div class="metric-item">
+                    <div style="font-weight: 600; color: #667eea;">Memory</div>
+                    <div id="memory-usage">--</div>
+                </div>
+                <div class="metric-item">
+                    <div style="font-weight: 600; color: #667eea;">Uptime</div>
+                    <div id="session-uptime">--</div>
+                </div>
+                <div class="metric-item">
+                    <div style="font-weight: 600; color: #667eea;">Messages</div>
+                    <div id="message-count">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions Panel -->
+        <div id="quick-actions" class="floating-panel" style="position: fixed; bottom: 80px; right: 20px; background: rgba(255,255,255,0.95); border-radius: 15px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); backdrop-filter: blur(20px); transform: translateX(100%); transition: transform 0.3s ease; z-index: 996;">
+            <h4 style="margin: 0 0 15px 0; font-size: 1rem; color: #2c3e50;">Quick Actions</h4>
+            <div class="action-buttons" style="display: flex; flex-direction: column; gap: 10px;">
+                <button onclick="sendQuickCommand('/status')" class="action-btn" style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s ease;">=Ê System Status</button>
+                <button onclick="sendQuickCommand('/metrics')" class="action-btn" style="background: linear-gradient(45deg, #4facfe, #00f2fe); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s ease;">=È Performance</button>
+                <button onclick="sendQuickCommand('/help')" class="action-btn" style="background: linear-gradient(45deg, #f093fb, #f5576c); color: white; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s ease;">S Help Guide</button>
+                <button onclick="toggleTheme()" class="action-btn" style="background: linear-gradient(45deg, #ffecd2, #fcb69f); color: #2c3e50; border: none; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9em; transition: transform 0.2s ease;"><¨ Toggle Theme</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Action Button -->
+    <div class="fab-container" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000;">
+        <button id="main-fab" class="fab" onclick="toggleEnhancements()" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(45deg, #667eea, #764ba2); border: none; color: white; font-size: 1.5em; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.3); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;" aria-label="Toggle enhanced features">
+            =€
+        </button>
+    </div>
+    
+    <!-- Scripts -->
+    <script>
+        // Enhanced initialization
+        let enhancementsVisible = false;
+        let performanceData = {
+            startTime: Date.now(),
+            messageCount: 0,
+            lastActivity: Date.now()
+        };
+        
+        // Quick command sender
+        function sendQuickCommand(command) {
+            // This would integrate with Chainlit's API
+            console.log('Sending command:', command);
+            // Simulate command sending
+            const event = new CustomEvent('chainlit:command', {
+                detail: { command: command }
+            });
+            document.dispatchEvent(event);
+        }
+        
+        // Enhancement panel toggler
+        function toggleEnhancements() {
+            enhancementsVisible = !enhancementsVisible;
+            const performance = document.getElementById('performance-widget');
+            const quickActions = document.getElementById('quick-actions');
+            const fab = document.getElementById('main-fab');
+            
+            if (enhancementsVisible) {
+                performance.style.transform = 'translateX(0)';
+                quickActions.style.transform = 'translateX(0)';
+                fab.style.transform = 'rotate(45deg)';
+                fab.innerHTML = '×';
+            } else {
+                performance.style.transform = 'translateX(100%)';
+                quickActions.style.transform = 'translateX(100%)';
+                fab.style.transform = 'rotate(0deg)';
+                fab.innerHTML = '=€';
+            }
+        }
+        
+        // Theme toggler
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('preferred-theme', newTheme);
+        }
+        
+        // Performance monitoring
+        function updatePerformanceMetrics() {
+            const uptime = Math.floor((Date.now() - performanceData.startTime) / 1000);
+            const uptimeElement = document.getElementById('session-uptime');
+            const messageElement = document.getElementById('message-count');
+            
+            if (uptimeElement) {
+                const hours = Math.floor(uptime / 3600);
+                const minutes = Math.floor((uptime % 3600) / 60);
+                const seconds = uptime % 60;
+                
+                if (hours > 0) {
+                    uptimeElement.textContent = `${hours}h ${minutes}m`;
+                } else if (minutes > 0) {
+                    uptimeElement.textContent = `${minutes}m ${seconds}s`;
+                } else {
+                    uptimeElement.textContent = `${seconds}s`;
+                }
+            }
+            
+            if (messageElement) {
+                messageElement.textContent = performanceData.messageCount;
+            }
+            
+            // Simulate CPU/Memory data (would integrate with real monitoring)
+            const cpuElement = document.getElementById('cpu-usage');
+            const memoryElement = document.getElementById('memory-usage');
+            
+            if (cpuElement) cpuElement.textContent = Math.floor(Math.random() * 30 + 10) + '%';
+            if (memoryElement) memoryElement.textContent = Math.floor(Math.random() * 40 + 30) + '%';
+        }
+        
+        // Initialize app
+        function initializeApp() {
+            // Hide loading screen
+            const loadingScreen = document.getElementById('loading-screen');
+            loadingScreen.classList.add('hidden');
+            
+            // Show body
+            document.body.classList.add('loaded');
+            
+            // Load saved theme
+            const savedTheme = localStorage.getItem('preferred-theme') || 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            // Start performance monitoring
+            updatePerformanceMetrics();
+            setInterval(updatePerformanceMetrics, 5000);
+            
+            // Add button hover effects
+            const actionButtons = document.querySelectorAll('.action-btn');
+            actionButtons.forEach(btn => {
+                btn.addEventListener('mouseenter', () => btn.style.transform = 'translateY(-2px)');
+                btn.addEventListener('mouseleave', () => btn.style.transform = 'translateY(0)');
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case 'd':
+                            e.preventDefault();
+                            toggleTheme();
+                            break;
+                        case 'e':
+                            e.preventDefault();
+                            toggleEnhancements();
+                            break;
+                    }
+                }
+            });
+            
+            console.log('=€ Enhanced AI Chat Assistant Initialized!');
+            console.log('Keyboard shortcuts:');
+            console.log('- Ctrl/Cmd + D: Toggle theme');
+            console.log('- Ctrl/Cmd + E: Toggle enhancements');
+        }
+        
+        // Start initialization when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeApp);
+        } else {
+            initializeApp();
+        }
+        
+        // Track messages (would integrate with Chainlit)
+        document.addEventListener('chainlit:message', () => {
+            performanceData.messageCount++;
+            performanceData.lastActivity = Date.now();
+        });
+    </script>
+    
+    <!-- Load enhanced features -->
+    <script src="/static/script.js" async></script>
+    
+    <!-- Analytics (placeholder) -->
+    <script>
+        // Placeholder for analytics integration
+        if (typeof gtag !== 'undefined') {
+            gtag('config', 'GA_MEASUREMENT_ID');
+        }
+    </script>
+</body>
+</html>

@@ -69,9 +69,9 @@ reaction_on_message_received = false
 
 [UI]
 # Name of the assistant.
-name = "Assistant"
+name = "Enhanced AI Assistant"
 
-# default_theme = "dark"
+default_theme = "light"
 
 # layout = "wide"
 
@@ -92,13 +92,13 @@ custom_css = "/public/style.css"
 
 # Specify a JavaScript file that can be used to customize the user interface.
 # The JavaScript file can be served from the public directory.
-# custom_js = "/public/test.js"
+custom_js = "/public/script.js"
 
 # The style of alert boxes. Can be "classic" or "modern".
 alert_style = "classic"
 
 # Specify additional attributes for custom JS file
-# custom_js_attributes = "async type = \"module\""
+custom_js_attributes = "defer"
 
 # Custom login page image, relative to public directory or external URL
 # login_page_image = "/public/custom-background.jpg"

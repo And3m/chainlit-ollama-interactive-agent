@@ -3,15 +3,20 @@ import time
 import logging
 import json
 import psutil
+import traceback
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
+from pathlib import Path
+import aiohttp
+import aiofiles
+from contextlib import asynccontextmanager
 import chainlit as cl
 import ollama
 
 # Import configuration
 from config import config
 
-# Enhanced logging setup
+# Enhanced logging setup with structured logging
 logging.basicConfig(
     level=getattr(logging, config.app.log_level),
     format='%(asctime)s - %(name)s - %(levelname)s - [%(funcName)s:%(lineno)d] - %(message)s',
@@ -22,72 +27,296 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# Performance metrics storage
+performance_history = []
+error_history = []
+system_health_checks = []
+
 # Enhanced session tracking with verbose information
 active_sessions: Dict[str, Dict] = {}
 performance_metrics: List[Dict] = []
 
+# Additional utility functions
+def format_uptime(seconds: float) -> str:
+    """Format uptime in human-readable format."""
+    try:
+        total_seconds = int(seconds)
+        days = total_seconds // 86400
+        hours = (total_seconds % 86400) // 3600
+        minutes = (total_seconds % 3600) // 60
+        secs = total_seconds % 60
+        
+        if days > 0:
+            return f"{days}d {hours}h {minutes}m"
+        elif hours > 0:
+            return f"{hours}h {minutes}m {secs}s"
+        elif minutes > 0:
+            return f"{minutes}m {secs}s"
+        else:
+            return f"{secs}s"
+    except Exception:
+        return "Unknown"
+
+def get_performance_summary() -> Dict:
+    """Get performance summary statistics."""
+    try:
+        if not performance_history:
+            return {'success_rate': 100, 'avg_response_time': 0, 'total_requests': 0}
+        
+        total_requests = len(performance_history)
+        successful_requests = len([p for p in performance_history if not p.get('error')])
+        success_rate = (successful_requests / total_requests) * 100 if total_requests > 0 else 100
+        avg_response_time = sum(p.get('duration', 0) for p in performance_history) / total_requests
+        
+        return {
+            'success_rate': round(success_rate, 1),
+            'avg_response_time': round(avg_response_time, 2),
+            'total_requests': total_requests,
+            'successful_requests': successful_requests
+        }
+    except Exception as e:
+        logger.error(f"Failed to get performance summary: {e}")
+        return {'success_rate': 0, 'avg_response_time': 0, 'total_requests': 0}
+
+def get_error_summary() -> Dict:
+    """Get error summary statistics."""
+    try:
+        if not error_history:
+            return {'total_errors': 0, 'recent_errors': 0, 'error_types': {}}
+        
+        # Count errors by type
+        error_types = {}
+        recent_errors = 0
+        current_time = datetime.now()
+        
+        for error in error_history:
+            error_type = error.get('error_type', 'Unknown')
+            error_types[error_type] = error_types.get(error_type, 0) + 1
+            
+            # Count errors in last hour
+            try:
+                error_time = datetime.fromisoformat(error.get('timestamp', ''))
+                if (current_time - error_time).total_seconds() < 3600:
+                    recent_errors += 1
+            except Exception:
+                pass
+        
+        return {
+            'total_errors': len(error_history),
+            'recent_errors': recent_errors,
+            'error_types': error_types,
+            'most_common_error': max(error_types.items(), key=lambda x: x[1])[0] if error_types else 'None'
+        }
+    except Exception as e:
+        logger.error(f"Failed to get error summary: {e}")
+        return {'total_errors': 0, 'recent_errors': 0, 'error_types': {}}
+
 
 class VerboseLogger:
-    """Enhanced verbose logging utility."""
+    """Enhanced verbose logging utility with structured logging."""
     
     @staticmethod
-    def log_system_info():
-        """Log comprehensive system information."""
-        cpu_percent = psutil.cpu_percent(interval=1)
-        memory = psutil.virtual_memory()
-        disk = psutil.disk_usage('/')
-        
-        logger.info(f"🖥️  SYSTEM STATUS:")
-        logger.info(f"   CPU Usage: {cpu_percent}%")
-        logger.info(f"   Memory: {memory.percent}% ({memory.used / 1024**3:.1f}GB / {memory.total / 1024**3:.1f}GB)")
-        logger.info(f"   Disk Usage: {disk.percent}% ({disk.used / 1024**3:.1f}GB / {disk.total / 1024**3:.1f}GB)")
+    def log_system_info() -> Dict:
+        """Log comprehensive system information and return metrics."""
+        try:
+            cpu_percent = psutil.cpu_percent(interval=1)
+            memory = psutil.virtual_memory()
+            
+            # Try to get disk usage, fallback if permission denied
+            try:
+                disk = psutil.disk_usage('/')
+                disk_info = {
+                    'percent': disk.percent,
+                    'used_gb': disk.used / 1024**3,
+                    'total_gb': disk.total / 1024**3
+                }
+            except (OSError, PermissionError):
+                disk_info = {'percent': 0, 'used_gb': 0, 'total_gb': 0, 'error': 'Permission denied'}
+            
+            system_metrics = {
+                'timestamp': datetime.now().isoformat(),
+                'cpu_percent': cpu_percent,
+                'memory_percent': memory.percent,
+                'memory_used_gb': memory.used / 1024**3,
+                'memory_total_gb': memory.total / 1024**3,
+                'disk_info': disk_info
+            }
+            
+            logger.info(f"🖥️  SYSTEM STATUS:")
+            logger.info(f"   CPU Usage: {cpu_percent}%")
+            logger.info(f"   Memory: {memory.percent}% ({memory.used / 1024**3:.1f}GB / {memory.total / 1024**3:.1f}GB)")
+            if not disk_info.get('error'):
+                logger.info(f"   Disk Usage: {disk_info['percent']}% ({disk_info['used_gb']:.1f}GB / {disk_info['total_gb']:.1f}GB)")
+            
+            # Store in system health history
+            system_health_checks.append(system_metrics)
+            if len(system_health_checks) > 100:  # Keep last 100 entries
+                system_health_checks.pop(0)
+                
+            return system_metrics
+            
+        except Exception as e:
+            logger.error(f"Failed to get system info: {e}")
+            return {'error': str(e), 'timestamp': datetime.now().isoformat()}
     
     @staticmethod
-    def log_request_details(user_input: str, session_id: str):
-        """Log detailed request information."""
-        logger.info(f"📥 NEW REQUEST:")
-        logger.info(f"   Session: {session_id}")
-        logger.info(f"   Input Length: {len(user_input)} characters")
-        logger.info(f"   Input Preview: {user_input[:100]}{'...' if len(user_input) > 100 else ''}")
-        logger.info(f"   Timestamp: {datetime.now().isoformat()}")
+    def log_request_details(user_input: str, session_id: str) -> Dict:
+        """Log detailed request information and return metrics."""
+        try:
+            request_metrics = {
+                'timestamp': datetime.now().isoformat(),
+                'session_id': session_id,
+                'input_length': len(user_input),
+                'word_count': len(user_input.split()),
+                'input_preview': user_input[:100] + ('...' if len(user_input) > 100 else ''),
+                'input_type': 'command' if user_input.startswith('/') else 'message'
+            }
+            
+            logger.info(f"📥 NEW REQUEST:")
+            logger.info(f"   Session: {session_id}")
+            logger.info(f"   Type: {request_metrics['input_type']}")
+            logger.info(f"   Input Length: {len(user_input)} characters")
+            logger.info(f"   Word Count: {request_metrics['word_count']}")
+            logger.info(f"   Input Preview: {request_metrics['input_preview']}")
+            logger.info(f"   Timestamp: {request_metrics['timestamp']}")
+            
+            return request_metrics
+            
+        except Exception as e:
+            logger.error(f"Failed to log request details: {e}")
+            return {'error': str(e), 'timestamp': datetime.now().isoformat()}
     
     @staticmethod
-    def log_response_details(response: str, duration: float, token_count: int):
-        """Log detailed response information."""
-        logger.info(f"📤 RESPONSE GENERATED:")
-        logger.info(f"   Duration: {duration:.2f} seconds")
-        logger.info(f"   Token Count: ~{token_count} tokens")
-        logger.info(f"   Response Length: {len(response)} characters")
-        logger.info(f"   Tokens/Second: {token_count/duration:.2f}")
-        logger.info(f"   Response Preview: {response[:150]}{'...' if len(response) > 150 else ''}")
+    def log_error(error: Exception, context: str = None, session_id: str = None) -> Dict:
+        """Log error with full context and traceback."""
+        try:
+            error_details = {
+                'timestamp': datetime.now().isoformat(),
+                'session_id': session_id,
+                'context': context,
+                'error_type': type(error).__name__,
+                'error_message': str(error),
+                'traceback': traceback.format_exc()
+            }
+            
+            logger.error(f"❌ ERROR OCCURRED:")
+            logger.error(f"   Context: {context}")
+            logger.error(f"   Session: {session_id}")
+            logger.error(f"   Type: {error_details['error_type']}")
+            logger.error(f"   Message: {error_details['error_message']}")
+            logger.error(f"   Traceback: {error_details['traceback']}")
+            
+            # Store in error history
+            error_history.append(error_details)
+            if len(error_history) > 50:  # Keep last 50 errors
+                error_history.pop(0)
+                
+            return error_details
+            
+        except Exception as log_error:
+            print(f"Critical: Failed to log error: {log_error}")
+            return {'error': 'Failed to log error', 'timestamp': datetime.now().isoformat()}
+    
+    @staticmethod
+    def log_response_details(response: str, duration: float, token_count: int, session_id: str = None) -> Dict:
+        """Log detailed response information and return metrics."""
+        try:
+            tokens_per_second = token_count / duration if duration > 0 else 0
+            
+            response_metrics = {
+                'timestamp': datetime.now().isoformat(),
+                'session_id': session_id,
+                'duration': duration,
+                'token_count': token_count,
+                'response_length': len(response),
+                'tokens_per_second': tokens_per_second,
+                'response_preview': response[:150] + ('...' if len(response) > 150 else '')
+            }
+            
+            logger.info(f"📤 RESPONSE GENERATED:")
+            logger.info(f"   Session: {session_id}")
+            logger.info(f"   Duration: {duration:.2f} seconds")
+            logger.info(f"   Token Count: ~{token_count} tokens")
+            logger.info(f"   Response Length: {len(response)} characters")
+            logger.info(f"   Tokens/Second: {tokens_per_second:.2f}")
+            logger.info(f"   Response Preview: {response_metrics['response_preview']}")
+            
+            # Store in performance history
+            performance_history.append(response_metrics)
+            if len(performance_history) > 200:  # Keep last 200 entries
+                performance_history.pop(0)
+                
+            return response_metrics
+            
+        except Exception as e:
+            logger.error(f"Failed to log response details: {e}")
+            return {'error': str(e), 'timestamp': datetime.now().isoformat()}
 
+
+@asynccontextmanager
+async def error_handler(context: str, session_id: str = None):
+    """Context manager for comprehensive error handling."""
+    try:
+        yield
+    except Exception as e:
+        VerboseLogger.log_error(e, context, session_id)
+        raise
 
 async def get_system_status() -> Dict:
     """Get comprehensive system status for interactive display."""
-    try:
-        cpu_percent = psutil.cpu_percent(interval=0.1)
-        memory = psutil.virtual_memory()
-        
-        # Test Ollama connectivity
+    async with error_handler("get_system_status"):
         try:
-            client = ollama.AsyncClient(host=config.ollama.host)
-            await asyncio.wait_for(client.list(), timeout=5.0)
-            ollama_status = "✅ Connected"
-        except Exception:
-            ollama_status = "❌ Disconnected"
-        
-        return {
-            "cpu_usage": f"{cpu_percent:.1f}%",
-            "memory_usage": f"{memory.percent:.1f}%",
-            "memory_available": f"{memory.available / 1024**3:.1f}GB",
-            "active_sessions": len(active_sessions),
-            "ollama_status": ollama_status,
-            "model": config.ollama.model_name,
-            "max_tokens": config.model.num_predict
-        }
-    except Exception as e:
-        logger.error(f"Failed to get system status: {e}")
-        return {"error": "System status unavailable"}
+            # Get system metrics
+            system_metrics = VerboseLogger.log_system_info()
+            
+            # Test Ollama connectivity with better error handling
+            ollama_status = "❌ Unknown"
+            try:
+                client = ollama.AsyncClient(host=config.ollama.host)
+                models = await asyncio.wait_for(client.list(), timeout=5.0)
+                ollama_status = "✅ Connected"
+                available_models = [model.get('name', 'Unknown') for model in models.get('models', [])]
+            except asyncio.TimeoutError:
+                ollama_status = "⚠️ Timeout"
+                available_models = []
+            except Exception as e:
+                ollama_status = f"❌ Error: {str(e)[:50]}"
+                available_models = []
+            
+            # Calculate performance metrics
+            avg_response_time = 0
+            total_tokens = 0
+            if performance_history:
+                recent_perf = performance_history[-10:]  # Last 10 responses
+                avg_response_time = sum(p.get('duration', 0) for p in recent_perf) / len(recent_perf)
+                total_tokens = sum(p.get('token_count', 0) for p in performance_history)
+            
+            status = {
+                "timestamp": datetime.now().isoformat(),
+                "cpu_usage": f"{system_metrics.get('cpu_percent', 0):.1f}%",
+                "memory_usage": f"{system_metrics.get('memory_percent', 0):.1f}%",
+                "memory_available": f"{system_metrics.get('memory_used_gb', 0):.1f}GB",
+                "active_sessions": len(active_sessions),
+                "ollama_status": ollama_status,
+                "model": config.ollama.model_name,
+                "max_tokens": config.model.num_predict,
+                "available_models": available_models,
+                "avg_response_time": f"{avg_response_time:.2f}s",
+                "total_tokens_generated": total_tokens,
+                "total_requests": len(performance_history),
+                "error_count": len(error_history),
+                "uptime": time.time() - (active_sessions.get(next(iter(active_sessions), 'none'), {}).get('start_time', time.time()))
+            }
+            
+            return status
+            
+        except Exception as e:
+            VerboseLogger.log_error(e, "get_system_status")
+            return {
+                "error": "System status unavailable",
+                "error_message": str(e),
+                "timestamp": datetime.now().isoformat()
+            }
 
 
 async def get_enhanced_ollama_response(user_message: str, session_id: str, message_obj: cl.Message) -> str:
@@ -97,8 +326,8 @@ async def get_enhanced_ollama_response(user_message: str, session_id: str, messa
     token_count = 0
     
     try:
-        # Log request details
-        VerboseLogger.log_request_details(user_message, session_id)
+        # Log request details with metrics
+        request_metrics = VerboseLogger.log_request_details(user_message, session_id)
         
         # Update message with processing status
         await message_obj.stream_token("🤖 **Processing your request...**\n\n")
@@ -151,8 +380,8 @@ async def get_enhanced_ollama_response(user_message: str, session_id: str, messa
         total_duration = time.time() - start_time
         response_duration = time.time() - response_start_time
         
-        # Log comprehensive response details
-        VerboseLogger.log_response_details(full_response, total_duration, token_count)
+        # Log comprehensive response details with metrics
+        response_metrics = VerboseLogger.log_response_details(full_response, total_duration, token_count, session_id)
         
         # Update session metrics
         if session_id in active_sessions:
@@ -181,11 +410,20 @@ async def get_enhanced_ollama_response(user_message: str, session_id: str, messa
     
     except Exception as e:
         error_duration = time.time() - start_time
-        logger.error(f"❌ OLLAMA ERROR after {error_duration:.2f}s: {str(e)}")
-        logger.error(f"   Error Type: {type(e).__name__}")
-        logger.error(f"   Session: {session_id}")
         
-        error_response = f"⚠️ I encountered an error while processing your request: {str(e)}\n\nPlease try again or check the system logs for details."
+        # Log detailed error information
+        error_details = VerboseLogger.log_error(e, "get_enhanced_ollama_response", session_id)
+        
+        # Create user-friendly error message
+        if "connection" in str(e).lower():
+            error_response = f"🔌 **Connection Issue**\n\nI'm having trouble connecting to the AI model. Please check that Ollama is running and try again.\n\n*Error occurred after {error_duration:.2f}s*"
+        elif "timeout" in str(e).lower():
+            error_response = f"⏰ **Request Timeout**\n\nThe request took too long to process. Try asking a simpler question or check system performance.\n\n*Timeout after {error_duration:.2f}s*"
+        elif "model" in str(e).lower():
+            error_response = f"🤖 **Model Issue**\n\nThere's an issue with the AI model '{config.ollama.model_name}'. Please verify the model is available.\n\n*Error: {str(e)[:100]}*"
+        else:
+            error_response = f"⚠️ **Processing Error**\n\nI encountered an unexpected error while processing your request.\n\n*Error Type: {type(e).__name__}*\n*Duration: {error_duration:.2f}s*\n\nPlease try again or use `/help` for assistance."
+        
         await message_obj.stream_token(error_response)
         return error_response
 
@@ -370,82 +608,123 @@ async def handle_status_command(session_id: str):
         system_status = await get_system_status()
         session_info = active_sessions.get(cl.context.session.id, {})
         
-        status_content = f"""📈 **System Status Report**
+        # Get additional analytics
+        performance_summary = get_performance_summary()
+        error_summary = get_error_summary()
+        
+        status_content = f"""📈 **Enhanced System Status Report**
 
 🔋 **System Metrics**
 - CPU Usage: {system_status.get('cpu_usage', 'N/A')}
 - Memory Usage: {system_status.get('memory_usage', 'N/A')}
 - Memory Available: {system_status.get('memory_available', 'N/A')}
 - Ollama Status: {system_status.get('ollama_status', 'Unknown')}
+- System Uptime: {format_uptime(system_status.get('uptime', 0))}
 
 📋 **Session Information**
 - Session ID: `{session_id}`
 - Total Requests: {session_info.get('total_requests', 0)}
 - Total Tokens: {session_info.get('total_tokens', 0)}
 - Active Sessions: {len(active_sessions)}
+- Average Response Time: {system_status.get('avg_response_time', 'N/A')}
 
 🤖 **Model Configuration**
 - Model: {system_status.get('model', 'Unknown')}
+- Available Models: {', '.join(system_status.get('available_models', ['None']))[:100]}
 - Max Tokens: {system_status.get('max_tokens', 'Unknown')}
 - Temperature: {config.model.temperature}
 - Top-P: {config.model.top_p}
 
+📊 **Performance Summary**
+- Total Requests Processed: {system_status.get('total_requests', 0)}
+- Total Tokens Generated: {system_status.get('total_tokens_generated', 0)}
+- Error Count: {system_status.get('error_count', 0)}
+- Success Rate: {performance_summary.get('success_rate', 'N/A')}%
+
 💡 **Available Commands**
-- `/status` - Show this status report
-- `/metrics` - Show performance metrics
-- `/help` - Show help information"""
+- `/status` - Show this enhanced status report
+- `/metrics` - Show detailed performance analytics
+- `/help` - Show comprehensive help information
+- Toggle theme with the button in top-right corner"""
         
         await cl.Message(content=status_content).send()
-        logger.info(f"📈 Status command executed for session {session_id}")
+        logger.info(f"📈 Enhanced status command executed for session {session_id}")
         
     except Exception as e:
-        logger.error(f"Status command failed: {e}")
-        await cl.Message(content=f"⚠️ Failed to get status: {str(e)}").send()
+        VerboseLogger.log_error(e, "handle_status_command", session_id)
+        await cl.Message(content=f"⚠️ **Status Command Failed**\n\nUnable to retrieve system status: {str(e)}\n\nPlease try again or check system logs for details.").send()
 
 
 async def handle_metrics_command():
-    """Handle /metrics command with performance analytics."""
+    """Handle /metrics command with enhanced performance analytics."""
     try:
-        if not performance_metrics:
+        if not performance_history and not performance_metrics:
             await cl.Message(content="📈 **No performance metrics available yet.**\n\nStart a conversation to generate metrics!").send()
             return
         
-        # Calculate statistics
-        recent_metrics = performance_metrics[-10:]  # Last 10 requests
-        avg_duration = sum(m['total_duration'] for m in recent_metrics) / len(recent_metrics)
-        avg_tokens = sum(m['token_count'] for m in recent_metrics) / len(recent_metrics)
-        avg_tokens_per_sec = sum(m['tokens_per_second'] for m in recent_metrics) / len(recent_metrics)
+        # Use enhanced performance history if available, fallback to old metrics
+        metrics_data = performance_history if performance_history else performance_metrics
         
-        metrics_content = f"""📈 **Performance Metrics Dashboard**
+        # Calculate comprehensive statistics
+        recent_metrics = metrics_data[-10:]  # Last 10 requests
+        if not recent_metrics:
+            await cl.Message(content="📈 **Insufficient metrics data.**\n\nNeed at least one completed request to show metrics.").send()
+            return
+            
+        # Calculate averages safely
+        avg_duration = sum(m.get('duration', m.get('total_duration', 0)) for m in recent_metrics) / len(recent_metrics)
+        avg_tokens = sum(m.get('token_count', 0) for m in recent_metrics) / len(recent_metrics)
+        avg_tokens_per_sec = sum(m.get('tokens_per_second', 0) for m in recent_metrics) / len(recent_metrics)
+        
+        # Get performance and error summaries
+        performance_summary = get_performance_summary()
+        error_summary = get_error_summary()
+        
+        metrics_content = f"""📈 **Enhanced Performance Metrics Dashboard**
 
 🔥 **Recent Performance (Last {len(recent_metrics)} requests)**
 - Average Response Time: {avg_duration:.2f}s
 - Average Tokens Generated: {avg_tokens:.0f}
 - Average Tokens/Second: {avg_tokens_per_sec:.1f}
+- Success Rate: {performance_summary.get('success_rate', 0):.1f}%
 
-📋 **Session Statistics**
-- Total Requests Processed: {len(performance_metrics)}
+📋 **Overall Statistics**
+- Total Requests Processed: {len(metrics_data)}
+- Successful Requests: {performance_summary.get('successful_requests', 0)}
 - Active Sessions: {len(active_sessions)}
-- Metrics Stored: {len(performance_metrics)}/100
+- Metrics Stored: {len(metrics_data)}/200
+
+⚠️ **Error Analysis**
+- Total Errors: {error_summary.get('total_errors', 0)}
+- Recent Errors (1h): {error_summary.get('recent_errors', 0)}
+- Most Common Error: {error_summary.get('most_common_error', 'None')}
+
+🎯 **Performance Trends**
+- Best Response Time: {min((m.get('duration', m.get('total_duration', float('inf'))) for m in metrics_data), default=0):.2f}s
+- Worst Response Time: {max((m.get('duration', m.get('total_duration', 0)) for m in metrics_data), default=0):.2f}s
+- Total Tokens Generated: {sum(m.get('token_count', 0) for m in metrics_data)}
 
 🔍 **Latest Request Details**
 """
         
         if recent_metrics:
             latest = recent_metrics[-1]
+            duration_key = 'duration' if 'duration' in latest else 'total_duration'
             metrics_content += f"""
-- Duration: {latest['total_duration']:.2f}s
-- Tokens: {latest['token_count']}
-- Input Length: {latest['input_length']} chars
-- Output Length: {latest['output_length']} chars
-- Timestamp: {latest['timestamp']}"""
+- Duration: {latest.get(duration_key, 0):.2f}s
+- Tokens: {latest.get('token_count', 0)}
+- Input Length: {latest.get('input_length', 0)} chars
+- Output Length: {latest.get('output_length', latest.get('response_length', 0))} chars
+- Tokens/Second: {latest.get('tokens_per_second', 0):.1f}
+- Timestamp: {latest.get('timestamp', 'Unknown')}
+- Session: {latest.get('session_id', 'Unknown')}"""
         
         await cl.Message(content=metrics_content).send()
-        logger.info(f"📈 Metrics command executed - {len(performance_metrics)} metrics available")
+        logger.info(f"📈 Enhanced metrics command executed - {len(metrics_data)} metrics available")
         
     except Exception as e:
-        logger.error(f"Metrics command failed: {e}")
-        await cl.Message(content=f"⚠️ Failed to get metrics: {str(e)}").send()
+        VerboseLogger.log_error(e, "handle_metrics_command")
+        await cl.Message(content=f"⚠️ **Metrics Command Failed**\n\nUnable to retrieve performance metrics: {str(e)}\n\nThis might indicate a system issue. Please try again or check logs.").send()
 
 
 async def handle_help_command():
