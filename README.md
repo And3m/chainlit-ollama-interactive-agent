@@ -52,7 +52,7 @@ A modern, feature-rich AI chat interface built with Chainlit and powered by Olla
 
 5. **Run the application:**
    ```bash
-   chainlit run app.py -w
+   chainlit run src/app.py -w
    ```
 
 6. **Open your browser** and navigate to `http://localhost:8000`
@@ -61,18 +61,28 @@ A modern, feature-rich AI chat interface built with Chainlit and powered by Olla
 
 ```
 chainlit-ollama-interactive-agent/
-├── app.py                 # Main Chainlit application
-├── config.py             # Configuration management
-├── chainlit.md           # Chainlit welcome page
-├── requirements.txt      # Python dependencies
-├── .env.example         # Environment variables template
-├── LICENSE              # MIT License
-├── README.md            # This file
-├── .chainlit/           # Chainlit configuration
-│   └── config.toml
-└── public/              # Static assets
-    ├── script.js        # Frontend JavaScript
-    └── style.css        # Custom styling
+├── src/                    # Source code
+│   ├── app.py             # Main Chainlit application
+│   └── config.py          # Configuration management
+├── docs/                   # Documentation
+│   └── chainlit.md        # Chainlit welcome page
+├── assets/                 # Static assets
+│   ├── script.js          # Frontend JavaScript
+│   └── style.css          # Custom styling
+├── scripts/                # Automation scripts
+│   ├── start.py           # Python launcher
+│   └── start.bat          # Windows batch launcher
+├── logs/                   # Application logs
+├── data/                   # Data storage
+│   └── sessions/          # Session data
+├── tests/                  # Test suite
+│   ├── test_enhanced_features.py
+│   └── test_web_features.py
+├── requirements.txt        # Python dependencies
+├── LICENSE                # MIT License
+├── README.md              # This file
+└── .chainlit/             # Chainlit configuration
+    └── config.toml
 ```
 
 ## ⚙️ Configuration
@@ -94,7 +104,7 @@ LOG_LEVEL=INFO
 
 ### Model Configuration
 
-Edit `config.py` to customize:
+Edit `src/config.py` to customize:
 
 - **Model parameters**: Temperature, top_p, max tokens
 - **System prompt**: AI assistant behavior
@@ -140,21 +150,23 @@ Click the theme toggle button to switch between dark and light modes. Your prefe
 ## 🛠️ Development
 
 ### Project Structure
-- `app.py` - Main application with session management
-- `config.py` - Centralized configuration management
-- `public/` - Frontend assets and styling
+- `src/app.py` - Main application with session management
+- `src/config.py` - Centralized configuration management
+- `assets/` - Frontend assets and styling
+- `docs/` - Documentation and welcome content
+- `scripts/` - Automation and launcher scripts
 - `.chainlit/` - Chainlit-specific configuration
 
 ### Adding Features
-1. Update configuration in `config.py`
-2. Implement features in `app.py`
-3. Add styling to `public/style.css`
-4. Update documentation
+1. Update configuration in `src/config.py`
+2. Implement features in `src/app.py`
+3. Add styling to `assets/style.css`
+4. Update documentation in `docs/`
 
 ### Customization
-- **Themes**: Modify CSS variables in `public/style.css`
-- **AI Behavior**: Update system prompt in `config.py`
-- **UI Layout**: Customize `chainlit.md` welcome page
+- **Themes**: Modify CSS variables in `assets/style.css`
+- **AI Behavior**: Update system prompt in `src/config.py`
+- **UI Layout**: Customize `docs/chainlit.md` welcome page
 - **Performance**: Adjust monitoring intervals and thresholds
 
 ## 📊 Performance
@@ -209,27 +221,41 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🚀 Quick Start
 
-### 1. Install Requirements
+### Using the Launcher Scripts (Recommended)
+
+**Windows:**
 ```bash
-pip install -r requirements.txt
+scripts\start.bat
 ```
 
-### 2. Setup Ollama
+**Python (Cross-platform):**
 ```bash
-# Install Ollama (if not installed)
-curl -fsSL https://ollama.ai/install.sh | sh
-
-# Pull the optimized model
-ollama pull llama3.2:3b
+python scripts\start.py
 ```
 
-### 3. Start the Application
-```bash
-chainlit run app.py -w
-```
+### Manual Setup
 
-### 4. Open Your Browser
-The application will open automatically at `http://localhost:8000`
+1. **Install Requirements**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Setup Ollama**
+   ```bash
+   # Install Ollama (if not installed)
+   curl -fsSL https://ollama.ai/install.sh | sh
+   
+   # Pull the optimized model
+   ollama pull llama3.2:3b
+   ```
+
+3. **Start the Application**
+   ```bash
+   chainlit run src/app.py -w
+   ```
+
+4. **Open Your Browser**
+   The application will open automatically at `http://localhost:8000`
 
 ## 📊 Performance & Monitoring Dashboard
 
@@ -273,11 +299,23 @@ The application will open automatically at `http://localhost:8000`
 
 ```
 chainlit-ollama-interactive-agent/
-├── app.py              # Main application (simplified)
-├── config.py           # Configuration management
-├── requirements.txt    # Python dependencies
-├── README.md          # This file
-└── chainlit.md        # Welcome page content
+├── src/
+│   ├── app.py              # Main application (enhanced)
+│   └── config.py           # Configuration management
+├── docs/
+│   └── chainlit.md         # Welcome page content
+├── assets/
+│   ├── script.js           # Frontend JavaScript
+│   └── style.css           # Custom styling
+├── scripts/
+│   ├── start.py            # Python launcher
+│   └── start.bat           # Windows batch launcher
+├── logs/                   # Application logs
+├── data/                   # Data storage
+│   └── sessions/           # Session data
+├── tests/                  # Test suite
+├── requirements.txt        # Python dependencies
+└── README.md              # This file
 ```
 
 ## 🚀 Enhanced Usage Examples
@@ -351,7 +389,7 @@ ruff check .              # Lint code
 ruff format .             # Format code
 
 # Type checking (if mypy added)
-mypy app.py config.py     # Type validation
+mypy src/app.py src/config.py     # Type validation
 ```
 
 ## 🛠️ Troubleshooting & Support
@@ -370,7 +408,7 @@ mypy app.py config.py     # Type validation
 2. **Port Configuration**
    ```bash
    # Use different port if 8000 is occupied
-   chainlit run app.py -w --port 8001
+   chainlit run src/app.py -w --port 8001
    
    # Check port usage
    netstat -an | grep 8000
@@ -398,6 +436,9 @@ mypy app.py config.py     # Type validation
    
    # Monitor real-time performance
    # Use /status command in the app
+   
+   # Test with launcher scripts
+   python scripts\start.py
    ```
 
 5. **Theme/UI Issues**
@@ -413,10 +454,30 @@ mypy app.py config.py     # Type validation
 
 © 2024 **Vijay Andem** - Interactive Comprehensive Chat Agent
 
-### 👨‍💻 **Developer**
-- **GitHub**: [https://github.com/And3m](https://github.com/And3m)
-- **X (Twitter)**: [https://x.com/vjandem](https://x.com/vjandem)
-- **LinkedIn**: [https://www.linkedin.com/in/vijay-andem-b2092223/](https://www.linkedin.com/in/vijay-andem-b2092223/)
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 👨‍💻 Developer & Social Media
+
+**Vijay Andem**
+- 🐱 **GitHub**: [https://github.com/And3m](https://github.com/And3m)
+- 🐦 **X (Twitter)**: [https://x.com/vjandem](https://x.com/vjandem)
+- 💼 **LinkedIn**: [https://www.linkedin.com/in/vijay-andem-b2092223/](https://www.linkedin.com/in/vijay-andem-b2092223/)
+
+## 🙏 Acknowledgments
+
+- [Chainlit](https://chainlit.io/) - Modern chat interface framework
+- [Ollama](https://ollama.ai/) - Local language model management
+- [Meta Llama](https://llama.meta.com/) - High-quality language models
+
+## 📞 Support
+
+- **Issues**: [GitHub Issues](https://github.com/And3m/chainlit-ollama-interactive-agent/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/And3m/chainlit-ollama-interactive-agent/discussions)
+- **Documentation**: [Project Wiki](https://github.com/And3m/chainlit-ollama-interactive-agent/wiki)
+
+---
+
+**Made with ❤️ by [Vijay Andem](https://github.com/And3m)**
 
 ### 📄 **License**
 This project is licensed under the [MIT License](LICENSE) - see the [LICENSE](LICENSE) file for details.
