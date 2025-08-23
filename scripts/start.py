@@ -11,8 +11,9 @@ from pathlib import Path
 
 def main():
     """Main startup function"""
-    # Get the project root directory
-    project_root = Path(__file__).parent
+    # Get the project root directory (parent of scripts folder)
+    script_dir = Path(__file__).parent
+    project_root = script_dir.parent
     src_dir = project_root / "src"
     
     # Change to project directory
