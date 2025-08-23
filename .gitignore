@@ -39,7 +39,7 @@ env/
 
 # Logs
 *.log
-logs/
+logs/*.log
 chat_agent.log
 
 # Temporary files
@@ -47,9 +47,11 @@ chat_agent.log
 temp/
 .cache/
 
-# Session data
-data/
-sessions/
+# Session data and organized directories
+data/sessions/
+data/backups/
+data/exports/
+logs/*.log
 
 # OS
 .DS_Store
@@ -63,3 +65,4 @@ Thumbs.db
 # Chainlit specific
 .files/
 .chainlit/.config
+.chainlit/translations/
